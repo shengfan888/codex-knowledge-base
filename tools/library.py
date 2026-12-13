@@ -32,6 +32,18 @@ def name(s):
     return s
 
 
+def fs_path(path):
+    """Windows 下长目录中的内容哈希文件可能超出传统路径上限。"""
+    if os.name != "nt":
+        return path
+    full = os.path.abspath(path)
+    if len(full) < 230 or full.startswith("\\\\?\\"):
+        return path
+    if full.startswith("\\\\"):
+        return Path("\\\\?\\UNC\\" + full[2:])
+    return Path("\\\\?\\" + full)
+
+
 def now():
     return datetime.now(timezone.utc).isoformat()
 
@@ -166,8 +178,8 @@ class Library:
             require(item["ext"] in SUPPORTED_EXTENSIONS and re.fullmatch("[0-9a-f]{64}", item["hash"])
                     and (original or re.fullmatch("[0-9a-f]{64}", item["text_hash"])), "原件标识不正确")
             folder = (self.maint / "intake" if draft else self.pub / "sources") / key / item["hash"]
-            return folder / ("original" + item["ext"] if original else item["text_hash"] + ".txt")
-        return self.pub / KINDS[item["kind"]] / key / (digest(packed(item)) + ".md")
+            return fs_path(folder / ("original" + item["ext"] if original else item["text_hash"] + ".txt"))
+        return fs_path(self.pub / KINDS[item["kind"]] / key / (digest(packed(item)) + ".md"))
 
     def read_bytes(self, item, draft=False):
         p = self.path(item, draft=draft)
@@ -198,7 +210,7 @@ class Library:
         return {"draft": str(p)}
 
     def ingest(self, path, key, owner, scope, replace=False):
-        path = Path(path)
+        path = fs_path(Path(path))
         raw = path.read_bytes()
         item = dict(id=name(key), title=path.name, kind="source", owner=owner, scope=scope,
                     ext=path.suffix.lower(), hash=digest(raw), captured=now(), inspection="")

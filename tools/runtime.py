@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from datetime import date
 
-from .library import Library, ROUTES, load, digest, name, now, require, span, write, decode
+from .library import Library, ROUTES, load, digest, name, now, fs_path, require, span, write, decode
 from .metrics import analyse, joint
 
 
@@ -168,7 +168,7 @@ class Session:
             require(isinstance(refs, list) and refs, "留痕计算需要原件位置，联合核验请提供 evidence")
             for ref in refs:
                 self.covered(ref)
-            copy = self.log.parent / (digest(raw) + ".json")
+            copy = fs_path(self.log.parent / (digest(raw) + ".json"))
             write(copy, raw, immutable=True)
             self.emit("calc", method=method, input_hash=digest(raw), refs=refs,
                       file=str(path.resolve()), output=out)
@@ -214,7 +214,7 @@ class Session:
             require(calcs, "请先在同一任务运行 calc")
             c = calcs[-1]
             require(digest(Path(c["file"]).read_bytes()) == c["input_hash"], "计算输入已变，须重算")
-            snapshot = self.log.parent / (c["input_hash"] + ".json")
+            snapshot = fs_path(self.log.parent / (c["input_hash"] + ".json"))
             require(digest(snapshot.read_bytes()) == c["input_hash"], "留存的计算输入已变")
             require(all(covers(adopt, ref, self.entries) for ref in c["refs"]), "未采纳本次计算使用的位置")
         local_refs = [r for r in adopt if r.split(":")[0] in self.local]
