@@ -50,7 +50,7 @@ python kb.py check
 python -B -m unittest discover -s tests
 ```
 
-不加 `--demo` 时，日常查证和维护都指向正式库。使用 `--run 任务号` 留痕，换版后用新任务号重查。每个库同一时间只安排一人写入。发布中断先查 `list`、`check` 和审定状态，确认无写进程后再处理残留锁。
+不加 `--demo` 时，日常查证和维护都指向正式库。使用 `--run 任务号` 留痕，换版后用新任务号重查。本次补充材料可用 `python kb.py --run Q1 attach U01 "文件路径" --origin "用户提供"` 只绑定到本任务。每个库同一时间只安排一人写入。发布中断先查 `list`、`check` 和审定状态，确认无写进程后再处理残留锁。
 
 默认支持 TXT、Markdown、CSV、TSV、JSON、JSONL。需要读取 PDF、DOCX、XLSX 时，在当前 Python 环境执行 `python -m pip install -r requirements-optional.txt`。扫描件、图片、版式和公式仍需对照原件核实。
 

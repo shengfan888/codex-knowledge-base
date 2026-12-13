@@ -68,6 +68,30 @@ class CliTests(unittest.TestCase):
                           "--skip", "X01", "--reason", "旧版", fail=True)
         self.assertIn("例外", result["error"])
 
+    def test_task_input_is_local_and_separate_from_method(self):
+        self.cli("demo")
+        pref = ("--demo", "--run", "Rooms")
+        self.assertEqual(self.cli(*pref, "query", "查一下 A02")["sources"][0]["id"], "A02")
+        doc = self.cwd / "hotel.txt"
+        doc.write_text("乙酒店 2026 年 12 月 18 日可供 40 间房，会场待核。", encoding="utf-8")
+        self.cli(*pref, "attach", "U01", str(doc), "--origin", "本次提供")
+        self.cli(*pref, "attach", "B1", str(doc), "--origin", "本次提供", fail=True)
+        self.assertTrue(self.cli(*pref, "read", "U01")["local"])
+        self.cli("--demo", "--run", "Other", "read", "U01", fail=True)
+        self.assertEqual(self.cli("--demo", "search", "乙酒店")["total"], 0)
+        self.cli(*pref, "query", "同一天同时满足")
+        self.cli(*pref, "read", "M02")
+        self.cli(*pref, "read", "B1")
+        data = self.cwd / "room.json"
+        write(data, dict(target_date="2026-12-18", required=["客房", "会场"], evidence=["U01:1-1"],
+                         rows=[dict(candidate="乙酒店", date="2026-12-18", checks={"客房": True, "会场": None})]))
+        self.assertEqual(self.cli(*pref, "calc", "joint", str(data))["overall"], "unknown")
+        args = (*pref, "record", "hold", "待确认", "--computed", "--reason", "缺会场", "--pages", "M02",
+                "--adopt", "B1:2-4")
+        self.cli(*args, fail=True)
+        self.assertEqual(self.cli(*args, "U01:1-1")["task_inputs"], ["U01:1-1"])
+        self.assertFalse(self.cli("--demo", "impact", "U01")["records"])
+
     def test_input_repeated_keys_rejected(self):
         (self.cwd / "bad.json").write_bytes(b'{"metric":"X","metric":"Y"}')
         self.assertIn("重复字段", self.cli("calc", "rates", "bad.json", fail=True)["error"])

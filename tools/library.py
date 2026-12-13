@@ -304,7 +304,8 @@ class Library:
                 ev = decode(line)
                 if ev.get("event") != "record":
                     continue
-                used = set(ev["pages"]) | set(ev["skipped"]) | {r.split(":")[0] for r in ev["adopted"]}
+                refs = set(ev["adopted"]) - set(ev.get("task_inputs", []))
+                used = set(ev["pages"]) | set(ev["skipped"]) | {r.split(":")[0] for r in refs}
                 if impacted & used:
                     tasks.append(dict(run=path.parent.name, release=ev["release"], state=ev["state"],
                                       used=sorted(impacted & used), at=ev["at"]))

@@ -1,6 +1,6 @@
 # 在本项目工作
 
-从仓库根运行 `python kb.py`。普通请求只用正式库。明确指定演练时使用 `python kb.py --demo`，首次先运行 `python kb.py demo`。在处理下列任务前读对应的 `.agents/skills/<名称>/SKILL.md`。
+从仓库根运行 `python kb.py`。若项目已有 `.venv`，优先用其中的 Python 运行所有命令。普通请求只用正式库。明确指定演练时使用 `python kb.py --demo`，首次先运行 `python kb.py demo`。在处理下列任务前读对应的 `.agents/skills/<名称>/SKILL.md`。
 
 - 收资料、整理经验、提炼规则、补例外，使用 `kb-build`。
 - 问事实、做判断、写业务答复，即使没有说“查库”，也使用 `kb-use`。新对象、补充条件和交付前分别复核。

@@ -39,6 +39,8 @@ def parser():
     command("check", "校验草稿、依赖及原件并生成审定批次")
     command("review", "登记人工审定结果", "ticket", "reviewer")
     command("publish", "发布已审定的同一批次")
+    cmd = command("attach", "绑定仅供本任务使用的材料，不进入正式库", "id", "path")
+    cmd.add_argument("--origin", required=True)
     cmd = command("query", "按四条路径查询候选", "question")
     cmd.add_argument("--date", help="业务选版日期，YYYY-MM-DD")
     cmd = command("read", "按行读取原件或知识页", "id")
@@ -95,6 +97,8 @@ def execute(a):
                 return lib.review(a.reviewer, a.ticket)
             return lib.publish()
     run = Session(lib, a.run)
+    if op == "attach":
+        return run.attach(a.id, Path(a.path), a.origin)
     if op == "query":
         return run.query(a.question, a.date)
     if op == "read":

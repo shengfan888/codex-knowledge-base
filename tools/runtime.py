@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from datetime import date
 
-from .library import ROUTES, digest, name, now, require, span, write, decode
+from .library import Library, ROUTES, load, digest, name, now, require, span, write, decode
 from .metrics import analyse, joint
 
 
@@ -74,11 +74,34 @@ class Session:
         self.release = self.catalog["release"]
         self.log = None
         self.events = []
+        self.local = {}
         if run:
             self.log = lib.root / "workspace/runs" / name(run) / "events.jsonl"
+            self.inputs = Library(self.log.parent / "inputs")
             if self.log.exists():
                 self.events = [decode(line) for line in self.log.read_bytes().splitlines()]
                 require(all(e["release"] == self.release for e in self.events), "版本已变化，请更换任务号重新核对")
+
+                for e in self.events:
+                    if e["event"] == "attach":
+                        key = name(e["id"])
+                        item = load(self.inputs.drafts / (key + ".json"))
+                        require(item == e["snapshot"], f"{key} 任务材料已改变，请建新任务")
+                        self.local[key] = self.entries[key] = item
+
+    def attach(self, key, path, origin):
+        require(self.log and origin.strip(), "任务材料需 --run 和出具方")
+        require(name(key).lower() not in {k.lower() for k in self.entries}, "条目已存在，请另用任务材料编号")
+        result = self.inputs.ingest(path, key, origin, "本次任务提供，尚未独立核实")
+        item = load(Path(result["draft"]))
+        self.emit("attach", id=key, snapshot=item)
+        self.local[key] = self.entries[key] = item
+        return dict(id=key, scope=item["scope"], rows=item["n"], warnings=item["warnings"])
+
+    def data(self, key):
+        if key in self.local:
+            return self.inputs.read_bytes(self.local[key], draft=True)
+        return self.lib.read_bytes(self.entries[key])
 
     def emit(self, action, **data):
         if self.log:
@@ -91,12 +114,18 @@ class Session:
 
     def query(self, question, when=None):
         rows = route(self.entries, question, when)
-        self.emit("query", question=question, date=when, candidates=[r["id"] for r in rows])
-        return dict(release=self.release, candidates=rows, fallback="search" if not rows else None)
+        sources = [dict(id=k, title=v["title"], scope=v["scope"], local=k in self.local)
+                   for k, v in self.entries.items() if v["kind"] == "source" and
+                   (re.search(rf"(?<![A-Za-z0-9_-]){re.escape(k)}(?![A-Za-z0-9_-])", question, re.I)
+                    or norm(v["title"]) in norm(question))]
+        self.emit("query", question=question, date=when, candidates=[r["id"] for r in rows],
+                  sources=[s["id"] for s in sources])
+        return dict(release=self.release, candidates=rows, sources=sources,
+                    fallback="search" if not rows and not sources else None)
 
     def read(self, key, lo=1, hi=None):
         item = self.entries[key]
-        data = self.lib.read_bytes(item)
+        data = self.data(key)
         lines = data.decode().splitlines()
         if hi is None:
             hi = min(len(lines), lo + 79)
@@ -104,7 +133,9 @@ class Session:
         receipt = dict(id=key, start=lo, end=hi, total=len(lines), hash=digest(data))
         self.emit("read", **receipt)
         if item["kind"] == "source":
-            receipt.update(original=str(self.lib.path(item, True)), sha256=item["hash"],
+            doc = self.inputs if key in self.local else self.lib
+            receipt.update(original=str(doc.path(item, True, key in self.local)), sha256=item["hash"],
+                           local=key in self.local, scope=item["scope"], owner=item["owner"],
                            warnings=item["warnings"], inspection=item["inspection"])
         return dict(**receipt, lines=[f"{n}  {lines[n-1]}" for n in range(lo, hi+1)])
 
@@ -113,7 +144,7 @@ class Session:
         hits = []
         for k, item in self.entries.items():
             if item["kind"] == "source":
-                for i, line in enumerate(self.lib.read_bytes(item).decode().splitlines(), 1):
+                for i, line in enumerate(self.data(k).decode().splitlines(), 1):
                     if norm(term) in norm(line):
                         hits.append({"id": k, "line": i, "text": line})
         self.emit("search", term=term, count=len(hits))
@@ -121,7 +152,7 @@ class Session:
 
     def covered(self, ref):
         sid, a, b = span(ref, self.entries)
-        self.lib.read_bytes(self.entries[sid])
+        self.data(sid)
         for lo, hi in sorted((e["start"], e["end"]) for e in self.events
                              if e["event"] == "read" and e["id"] == sid):
             if lo <= a:
@@ -186,7 +217,8 @@ class Session:
             snapshot = self.log.parent / (c["input_hash"] + ".json")
             require(digest(snapshot.read_bytes()) == c["input_hash"], "留存的计算输入已变")
             require(all(covers(adopt, ref, self.entries) for ref in c["refs"]), "未采纳本次计算使用的位置")
-        result = dict(state=state, claim=claim, pages=pages, adopted=adopt,
+        local_refs = [r for r in adopt if r.split(":")[0] in self.local]
+        result = dict(state=state, claim=claim, pages=pages, adopted=adopt, task_inputs=local_refs,
                       skipped=skip, reason=reason, computed=computed)
         self.emit("record", **result)
         return result
