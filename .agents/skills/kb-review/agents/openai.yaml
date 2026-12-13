@@ -1,0 +1,4 @@
+interface:
+  display_name: "审校发布"
+  short_description: "核对来源、版本与依赖关系，根据人工审定结果发布并验证知识"
+  default_prompt: "请使用 $kb-review 核对来源、版本与依赖关系，根据人工审定结果发布并验证知识。"

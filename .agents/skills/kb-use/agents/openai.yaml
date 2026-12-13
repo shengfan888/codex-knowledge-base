@@ -1,0 +1,4 @@
+interface:
+  display_name: "业务查证"
+  short_description: "根据业务问题核对生效规则与原件，逐项作答并指出待确认条件"
+  default_prompt: "请使用 $kb-use 根据业务问题核对生效规则与原件，逐项作答并指出待确认条件。"

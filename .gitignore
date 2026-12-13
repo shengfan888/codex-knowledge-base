@@ -1,0 +1,19 @@
+# Default-deny publication of local data
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/知识库设计总纲.md
+!/AGENTS.md
+!/kb.py
+!/requirements-optional.txt
+!/tools/
+!/tests/
+!/examples/
+!/.agents/
+**/__pycache__/
+*.py[cod]
+.env*
+.venv/
+*.log
+.DS_Store

@@ -1,0 +1,22 @@
+{
+  "A01": {
+    "dataset": "datasets::UCBAdmissions",
+    "r_manual": "https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/UCBAdmissions.html",
+    "csv_url": "https://vincentarelbundock.github.io/Rdatasets/csv/datasets/UCBAdmissions.csv",
+    "csv_sha256": "92ae5a362fd3a09847ee388823286381b847b48fd1c9a1eca387c987a1b5eba3",
+    "source_paper": "https://doi.org/10.1126/science.187.4175.398",
+    "scope": "1973 年伯克利六个系的研究生申请记录。保留全部 24 个频数单元，合计 4526 人。",
+    "transform": "按 Gender（Male 男性、Female 女性）和 Dept（A 至 F）取 Freq。Admit 为 Admitted 的人数作分子，Admitted 与 Rejected 的人数之和作分母。总表按 Gender 直接汇总。男性为基准。",
+    "checks": "同一年度、同一录取结果分类。原表按系别交叉计数，统计范围限于这六个系。"
+  },
+  "A02": {
+    "dataset": "datasets::Titanic",
+    "r_manual": "https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/Titanic.html",
+    "csv_url": "https://vincentarelbundock.github.io/Rdatasets/csv/datasets/Titanic.csv",
+    "csv_sha256": "ca983380c99d10ece64011fef5e07150ce49949d52b517e3fc55c7715938d179",
+    "source_paper": "https://doi.org/10.1080/10691898.1995.11910499",
+    "scope": "仅保留 Age 为 Adult 且 Class 为 1st 或 3rd 的 8 个频数单元，合计 946 人。排除儿童、船员和二等舱乘客。",
+    "transform": "按 Class（1st 一等舱、3rd 三等舱）和 Sex（Male 男性、Female 女性）取 Freq。Survived 为 Yes 的人数作分子，Yes 与 No 的人数之和作分母。总表按 Class 直接汇总。一等舱为基准。",
+    "checks": "同一次航程、同一生还结果分类。原表按性别交叉计数。历史资料对人数的记载有差异，此处仅采用 R 表。"
+  }
+}

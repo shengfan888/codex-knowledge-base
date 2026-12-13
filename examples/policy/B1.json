@@ -1,0 +1,10 @@
+{
+  "target_date": "2026-12-18",
+  "required": ["有货", "可送达"],
+  "evidence": ["B1:2-4"],
+  "rows": [
+    {"candidate":"甲", "date":"2026-12-18", "checks":{"有货":true,"可送达":false}},
+    {"candidate":"甲", "date":"2026-12-19", "checks":{"可送达":true}},
+    {"candidate":"乙", "date":"2026-12-18", "checks":{"有货":true,"可送达":null}}
+  ]
+}

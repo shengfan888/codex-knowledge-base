@@ -1,0 +1,4 @@
+interface:
+  display_name: "方法迁移"
+  short_description: "按问题的逻辑关系选择并验证方法，在新场景重算并排除误用"
+  default_prompt: "请使用 $kb-transfer 按问题的逻辑关系选择并验证方法，在新场景重算并排除误用。"

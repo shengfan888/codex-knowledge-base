@@ -1,0 +1,33 @@
+{
+  "metric": "录取率",
+  "kind": "binary_rate",
+  "checks": {"same_definition": true, "complete_window": true, "partition": true},
+  "periods": [
+    {
+      "period": "男性",
+      "source": "A01:6-16",
+      "counts": {
+        "A": [512, 825],
+        "B": [353, 560],
+        "C": [120, 325],
+        "D": [138, 417],
+        "E": [53, 191],
+        "F": [22, 373]
+      },
+      "totals": [1198, 2691]
+    },
+    {
+      "period": "女性",
+      "source": "A01:18-28",
+      "counts": {
+        "A": [89, 108],
+        "B": [17, 25],
+        "C": [202, 593],
+        "D": [131, 375],
+        "E": [94, 393],
+        "F": [24, 341]
+      },
+      "totals": [557, 1835]
+    }
+  ]
+}

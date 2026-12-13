@@ -1,0 +1,19 @@
+{
+  "metric": "生还率",
+  "kind": "binary_rate",
+  "checks": {"same_definition": true, "complete_window": true, "partition": true},
+  "periods": [
+    {
+      "period": "一等舱",
+      "source": "A02:6-12",
+      "counts": {"男性": [57, 175], "女性": [140, 144]},
+      "totals": [197, 319]
+    },
+    {
+      "period": "三等舱",
+      "source": "A02:14-20",
+      "counts": {"男性": [75, 462], "女性": [76, 165]},
+      "totals": [151, 627]
+    }
+  ]
+}
